@@ -51,4 +51,3 @@ For completeness, we note that NumPy uses masking to represent missing values.
 While this is the most explicit approach, we chose not to use it as the burden on the reader is too high.
 Readers must scan both the actual and masking datasets for full interpretation, which complicates the implementation and increases memory usage and disk I/O.
 Writers also need to carefully coordinate the chunk dimensions in both datasets to enable efficient simultaneous iteration.
-

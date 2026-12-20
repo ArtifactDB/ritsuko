@@ -42,7 +42,7 @@ That said, we'd recommend that entries in the same chunk of the pointer dataset 
 
 ## Heap
 
-This should be a 1-dimensional dataset of unsigned 8-bit integers, representing the concatenation of bytes from all the variable length strings in the VLS array.
+This should be a 1-dimensional dataset of unsigned 8-bit integers, representing the concatenation of bytes from all of the variable length strings in the VLS array.
 Ideally, all bytes are referenced by at least one entry in the associated pointer dataset, though this is not required, e.g., if a VLS is replaced with a shorter string.
 
 We use an integer datatype rather than HDF5's own string datatypes to avoid the risk of a naive incorrect interpretation of the heap as an array of fixed-width strings.
