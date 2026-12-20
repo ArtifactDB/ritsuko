@@ -98,6 +98,7 @@ TEST(CvlsStream1dArray, NullTerminated) {
     for (size_t i = 0; i < nlen; ++i) {
         example[i] = std::to_string(rng());
     }
+    example[rng() % nlen] = ""; // throwing in an empty string to check that these are caught correctly.
 
     // Creating a file.
     const std::string path = "TEST-vls-stream.h5";

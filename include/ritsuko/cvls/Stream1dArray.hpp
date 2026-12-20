@@ -96,15 +96,25 @@ public:
 
     /**
      * Load the contents of the next chunk in the dataset.
+     * Load the contents of the next chunk in the dataset, with custom handlers for fixed or variable string types.
      *
-     * @param[out] buffer Pointer to an array of `chunk_size()`, where each entry is a valid `std::string`.
-     * On output, this contains the contents of the current chunk in its first \f$X\f$ elements,
-     * where \f$X\f$ is the return value of this method.
+     * @tparam SetValue_ Functor with a `void(hsize_t i, const char* start, const char* end)` signature.
+     * `i` is the position in the current chunk, `start` is a pointer to a start of the string, and `end` is a pointer one-past-the-end of the string.
+     * The sequence of characters in the interval defined by the two pointers is not null-terminated.
+     * @tparam SetEmpty_ Functor with a `void(hsize_t i)` signature.
+     * `i` is the position in the current chunk.
+     *
+     * @param set_value Function to use for handling non-empty strings. 
+     * For the first argument, this method will pass zero, one or more ordered integers in \f$[0, X)\f$ where \f$X\f$ is the return value of this method.
+     * Note that pointers may not remain valid after `set_value` returns, so the string contents should be copied if persistence is desired.
+     * @param set_empty Function to use for handling empty strings. 
+     * For the first argument, this method will pass all ordered integers in \f$[0, X)\f$ that were not passed to `set_value`.
      *
      * @return Number of elements loaded in the current chunk.
      * If zero is returned, the dataset traversal is complete.
      */
-    hsize_t load(std::string* buffer) {
+    template<typename SetValue_, typename SetEmpty_>
+    hsize_t load(SetValue_ set_value, SetEmpty_ set_empty) {
         my_last_loaded += my_available;
         my_available = std::min(my_pointer_full_length - my_last_loaded, my_pointer_block_size);
         if (my_available == 0) {
@@ -123,8 +133,6 @@ public:
                 throw std::runtime_error("pointer is out of range of the heap at position " + itoa(i + my_last_loaded));
             }
 
-            auto& curstr = buffer[i];
-            curstr.clear();
 
             if (val.length) {
                 // Casts are safe if the pointers are within range.
@@ -140,11 +148,37 @@ public:
                 my_heap_buffer.resize(count);
                 my_heap_ptr->read(my_heap_buffer.data(), H5::PredType::NATIVE_UINT8, my_heap_mspace, my_heap_dspace);
                 const char* text_ptr = reinterpret_cast<const char*>(my_heap_buffer.data());
-                curstr.insert(curstr.end(), text_ptr, text_ptr + strnlen(text_ptr, count));
+                set_value(i, text_ptr, text_ptr + strnlen(text_ptr, count));
+            } else {
+                set_empty(i);
             }
         }
 
         return my_available;
+    }
+
+    /**
+     * Load the contents of the next chunk in the dataset.
+     *
+     * @param[out] buffer Pointer to an array of `chunk_size()`, where each entry is a valid `std::string`.
+     * On output, this contains the contents of the current chunk in its first \f$X\f$ elements,
+     * where \f$X\f$ is the return value of this method.
+     *
+     * @return Number of elements loaded in the current chunk.
+     * If zero is returned, the dataset traversal is complete.
+     */
+    hsize_t load(std::string* buffer) {
+        return load(
+            [&](hsize_t i, const char* start, const char* end) -> void {
+                auto& curstr = buffer[i];
+                curstr.clear();
+                curstr.insert(curstr.end(), start, end);
+            },
+            [&](hsize_t i) -> void {
+                auto& curstr = buffer[i];
+                curstr.clear();
+            }
+        );
     }
 
     /**

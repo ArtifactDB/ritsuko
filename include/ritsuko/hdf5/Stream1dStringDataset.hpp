@@ -92,16 +92,28 @@ public:
     }
 
     /**
-     * Load the contents of the next chunk in the dataset.
+     * Load the contents of the next chunk in the dataset, with custom handlers for fixed or variable string types.
      *
-     * @param[out] buffer Pointer to an array of `chunk_size()`, where each entry is a valid `std::string`.
-     * On output, this contains the contents of the current chunk in its first \f$X\f$ elements,
-     * where \f$X\f$ is the return value of this method.
+     * @tparam SetFixed_ Functor with a `void(hsize_t i, const char* start, const char* end)` signature.
+     * `i` is the position in the current chunk, `start` is a pointer to a start of the string, and `end` is a pointer one-past-the-end of the string.
+     * The sequence of characters in the interval defined by the two pointers is not null-terminated.
+     * @tparam SetVariable_ Functor with a `void(hsize_t i, const char* ptr)` signature.
+     * `i` is the position in the current chunk and `ptr` refers to a C-style (i.e., null-terminated) string.
+     *
+     * @param set_fixed Function to use for handling strings from fixed-length datasets.
+     * For the first argument, this method will pass each consecutive integer in \f$[0, X)\f$ where \f$X\f$ is the return value of this method.
+     * The second and third arguments may not remain valid after `set_fixed` returns, so the string contents should be copied if persistence is desired.
+     * This function is not called if the dataset uses variable-length strings.
+     * @param set_variable Function to use for handling strings from variable-length datasets.
+     * For the first argument, this method will pass each consecutive integer in \f$[0, X)\f$ where \f$X\f$ is the return value of this method.
+     * The second argument may not remain valid after `set_variable` returns, so the string contents should be copied if persistence is desired.
+     * This function is not called if the dataset uses fixed-length strings.
      *
      * @return Number of elements loaded in the current chunk.
      * If zero is returned, the dataset traversal is complete.
      */
-    hsize_t load(std::string* buffer) {
+    template<typename SetFixed_, typename SetVariable_>
+    hsize_t load(SetFixed_ set_fixed, SetVariable_ set_variable) {
         my_last_loaded += my_available;
         my_available = sanisizer::min(my_full_length - my_last_loaded, my_block_size);
         if (my_available == 0) {
@@ -120,22 +132,43 @@ public:
                 if (my_var_buffer[i] == NULL) {
                     throw std::runtime_error("detected a NULL pointer for a variable length string at position " + itoa(start() + i));
                 }
-                auto& curstr = buffer[i];
-                curstr.clear();
-                curstr.insert(0, my_var_buffer[i]);
+                set_variable(i, my_var_buffer[i]);
             }
 
         } else {
             my_data_ptr->read(my_fix_buffer.data(), my_dtype, my_mspace, my_fspace);
             for (I<decltype(my_available)> i = 0; i < my_available; ++i) {
-                auto& curstr = buffer[i];
-                curstr.clear();
                 auto bptr = my_fix_buffer.data() + sanisizer::product_unsafe<std::size_t>(i, my_fixed_length);
-                curstr.insert(curstr.end(), bptr, bptr + strnlen(bptr, my_fixed_length));
+                set_fixed(i, bptr, bptr + strnlen(bptr, my_fixed_length));
             }
         }
 
         return my_available;
+    }
+
+    /**
+     * Load the contents of the next chunk in the dataset.
+     *
+     * @param[out] buffer Pointer to an array of `chunk_size()`, where each entry is a valid `std::string`.
+     * On output, this contains the contents of the current chunk in its first \f$X\f$ elements,
+     * where \f$X\f$ is the return value of this method.
+     *
+     * @return Number of elements loaded in the current chunk.
+     * If zero is returned, the dataset traversal is complete.
+     */
+    hsize_t load(std::string* buffer) {
+        return load(
+            [&](hsize_t i, const char* start, const char* end) -> void {
+                auto& curstr = buffer[i];
+                curstr.clear();
+                curstr.insert(curstr.end(), start, end);
+            },
+            [&](hsize_t i, const char* c_str) -> void {
+                auto& curstr = buffer[i];
+                curstr.clear();
+                curstr.insert(0, c_str);
+            }
+        );
     }
 
     /**
