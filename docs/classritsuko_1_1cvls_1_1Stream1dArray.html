@@ -108,6 +108,9 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a020b7aefc1d23d955e8dac16a0765c35"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a43f5fa53e706efbc1ad202d1579394a1" id="r_a43f5fa53e706efbc1ad202d1579394a1"><td class="memItemLeft" align="right" valign="top">hsize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a43f5fa53e706efbc1ad202d1579394a1">chunk_size</a> () const</td></tr>
 <tr class="separator:a43f5fa53e706efbc1ad202d1579394a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af2db325a26589814860a8d418654b722" id="r_af2db325a26589814860a8d418654b722"><td class="memTemplParams" colspan="2">template&lt;typename SetValue_ , typename SetEmpty_ &gt; </td></tr>
+<tr class="memitem:af2db325a26589814860a8d418654b722"><td class="memTemplItemLeft" align="right" valign="top">hsize_t&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#af2db325a26589814860a8d418654b722">load</a> (SetValue_ set_value, SetEmpty_ set_empty)</td></tr>
+<tr class="separator:af2db325a26589814860a8d418654b722"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a04779d6100730f1d1da798ff8d61a008" id="r_a04779d6100730f1d1da798ff8d61a008"><td class="memItemLeft" align="right" valign="top">hsize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04779d6100730f1d1da798ff8d61a008">load</a> (std::string *buffer)</td></tr>
 <tr class="separator:a04779d6100730f1d1da798ff8d61a008"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae1e76779e15e1a95894abd55434a08a4" id="r_ae1e76779e15e1a95894abd55434a08a4"><td class="memItemLeft" align="right" valign="top">hsize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae1e76779e15e1a95894abd55434a08a4">start</a> () const</td></tr>
@@ -211,8 +214,57 @@ template&lt;typename Offset_ , typename Length_ , typename DataSetPointer_  = co
 
 </div>
 </div>
+<a id="af2db325a26589814860a8d418654b722" name="af2db325a26589814860a8d418654b722"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af2db325a26589814860a8d418654b722">&#9670;&#160;</a></span>load() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Offset_ , typename Length_ , typename DataSetPointer_  = const H5::DataSet*&gt; </div>
+<div class="memtemplate">
+template&lt;typename SetValue_ , typename SetEmpty_ &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">hsize_t <a class="el" href="classritsuko_1_1cvls_1_1Stream1dArray.html">ritsuko::cvls::Stream1dArray</a>&lt; Offset_, Length_, DataSetPointer_ &gt;::load </td>
+          <td>(</td>
+          <td class="paramtype">SetValue_</td>          <td class="paramname"><span class="paramname"><em>set_value</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">SetEmpty_</td>          <td class="paramname"><span class="paramname"><em>set_empty</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Load the contents of the next chunk in the dataset. Load the contents of the next chunk in the dataset, with custom handlers for fixed or variable string types.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">SetValue_</td><td>Functor with a <code>void(hsize_t i, const char* start, const char* end)</code> signature. <code>i</code> is the position in the current chunk, <code>start</code> is a pointer to a start of the string, and <code>end</code> is a pointer one-past-the-end of the string. The sequence of characters in the interval defined by the two pointers is not null-terminated. </td></tr>
+    <tr><td class="paramname">SetEmpty_</td><td>Functor with a <code>void(hsize_t i)</code> signature. <code>i</code> is the position in the current chunk.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">set_value</td><td>Function to use for handling non-empty strings. For the first argument, this method will pass zero, one or more ordered integers in <picture><source srcset="form_0_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$[0, X)$" src="form_0.png"/></picture> where <picture><source srcset="form_1_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$X$" src="form_1.png"/></picture> is the return value of this method. Note that pointers may not remain valid after <code>set_value</code> returns, so the string contents should be copied if persistence is desired. </td></tr>
+    <tr><td class="paramname">set_empty</td><td>Function to use for handling empty strings. For the first argument, this method will pass all ordered integers in <picture><source srcset="form_0_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$[0, X)$" src="form_0.png"/></picture> that were not passed to <code>set_value</code>.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Number of elements loaded in the current chunk. If zero is returned, the dataset traversal is complete. </dd></dl>
+
+</div>
+</div>
 <a id="a04779d6100730f1d1da798ff8d61a008" name="a04779d6100730f1d1da798ff8d61a008"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a04779d6100730f1d1da798ff8d61a008">&#9670;&#160;</a></span>load()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a04779d6100730f1d1da798ff8d61a008">&#9670;&#160;</a></span>load() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -238,7 +290,7 @@ template&lt;typename Offset_ , typename Length_ , typename DataSetPointer_  = co
 <p>Load the contents of the next chunk in the dataset.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[out]</td><td class="paramname">buffer</td><td><a class="el" href="structritsuko_1_1cvls_1_1Pointer.html" title="Pointer into the compressed VLS heap.">Pointer</a> to an array of <code><a class="el" href="#a43f5fa53e706efbc1ad202d1579394a1">chunk_size()</a></code>, where each entry is a valid <code>std::string</code>. On output, this contains the contents of the current chunk in its first <picture><source srcset="form_0_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$X$" src="form_0.png"/></picture> elements, where <picture><source srcset="form_0_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$X$" src="form_0.png"/></picture> is the return value of this method.</td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">buffer</td><td><a class="el" href="structritsuko_1_1cvls_1_1Pointer.html" title="Pointer into the compressed VLS heap.">Pointer</a> to an array of <code><a class="el" href="#a43f5fa53e706efbc1ad202d1579394a1">chunk_size()</a></code>, where each entry is a valid <code>std::string</code>. On output, this contains the contents of the current chunk in its first <picture><source srcset="form_1_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$X$" src="form_1.png"/></picture> elements, where <picture><source srcset="form_1_dark.png" media="(prefers-color-scheme: dark)"/><img class="formulaInl" alt="$X$" src="form_1.png"/></picture> is the return value of this method.</td></tr>
   </table>
   </dd>
 </dl>
@@ -270,7 +322,7 @@ template&lt;typename Offset_ , typename Length_ , typename DataSetPointer_  = co
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Get the start position of the current chunk, i.e., the index of the first element in the chunk. That is, <code>buffer[j]</code> corresponds to the <code><a class="el" href="#ae1e76779e15e1a95894abd55434a08a4">start()</a> + j</code>-th element of the dataset. This should only be called after <code><a class="el" href="#a04779d6100730f1d1da798ff8d61a008">load()</a></code>.</p>
+<p>Get the start position of the current chunk, i.e., the index of the first element in the chunk. That is, <code>buffer[j]</code> corresponds to the <code><a class="el" href="#ae1e76779e15e1a95894abd55434a08a4">start()</a> + j</code>-th element of the dataset. This should only be called after <code><a class="el" href="#af2db325a26589814860a8d418654b722">load()</a></code>.</p>
 <dl class="section return"><dt>Returns</dt><dd>Start position of the current chunk. </dd></dl>
 
 </div>

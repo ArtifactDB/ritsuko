@@ -279,6 +279,13 @@
       <type>hsize_t</type>
       <name>load</name>
       <anchorfile>classritsuko_1_1cvls_1_1Stream1dArray.html</anchorfile>
+      <anchor>af2db325a26589814860a8d418654b722</anchor>
+      <arglist>(SetValue_ set_value, SetEmpty_ set_empty)</arglist>
+    </member>
+    <member kind="function">
+      <type>hsize_t</type>
+      <name>load</name>
+      <anchorfile>classritsuko_1_1cvls_1_1Stream1dArray.html</anchorfile>
       <anchor>a04779d6100730f1d1da798ff8d61a008</anchor>
       <arglist>(std::string *buffer)</arglist>
     </member>
@@ -363,6 +370,13 @@
       <anchorfile>classritsuko_1_1hdf5_1_1Stream1dStringDataset.html</anchorfile>
       <anchor>af782821f4d38888e4ee156d12ed9e64d</anchor>
       <arglist>() const</arglist>
+    </member>
+    <member kind="function">
+      <type>hsize_t</type>
+      <name>load</name>
+      <anchorfile>classritsuko_1_1hdf5_1_1Stream1dStringDataset.html</anchorfile>
+      <anchor>af0bb7c4d6aaf2d5e39725afc6353be87</anchor>
+      <arglist>(SetFixed_ set_fixed, SetVariable_ set_variable)</arglist>
     </member>
     <member kind="function">
       <type>hsize_t</type>
